@@ -1,0 +1,320 @@
+@import "tailwindcss";
+
+/* `light:` variant for the rare case a component needs a light only tweak */
+@custom-variant light (&:where(.light, .light *));
+
+/* ------------------------------------------------------------------
+   Colour tokens. Dark navy is the default; light swaps navy for ivory
+   and keeps gold. Components never hard code a hex value.
+   ------------------------------------------------------------------ */
+:root,
+.dark {
+  --bg: #070b16;
+  --surface: #0e1730;
+  --surface-2: #15213f;
+  --text: #eee8da;
+  --muted: #9aa3b8;
+  --gold: #d4af37;
+  --gold-soft: #e6c873;
+  --navy-accent: #1e3a8a;
+  --border: rgb(212 175 55 / 0.15);
+  --on-gold: #070b16;
+  --grain-opacity: 0.07;
+  --live: #3ccf8e;
+  color-scheme: dark;
+}
+
+.light {
+  --bg: #f7f4ec;
+  --surface: #ffffff;
+  --surface-2: #efeae0;
+  --text: #0b1631;
+  --muted: #4b5568;
+  --gold: #a67c1f;
+  --gold-soft: #c9a54c;
+  --navy-accent: #1e3a8a;
+  --border: rgb(11 22 49 / 0.12);
+  --on-gold: #0b1631;
+  --grain-opacity: 0.035;
+  --live: #15803d;
+  color-scheme: light;
+}
+
+/* Project detail pages pick the right background for the active theme */
+.project-theme {
+  --project-bg: var(--project-bg-dark);
+  --project-accent-text: var(--project-accent);
+}
+.light .project-theme {
+  --project-bg: var(--project-bg-light);
+  --project-accent-text: var(--project-accent-text-light);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-navy-accent: var(--navy-accent);
+  --color-line: var(--border);
+  --color-on-gold: var(--on-gold);
+  --color-live: var(--live);
+
+  --color-project-bg: var(--project-bg);
+  --color-project-accent: var(--project-accent);
+  --color-project-on-accent: var(--project-on-accent);
+  --color-project-glow: var(--project-glow);
+  --color-project-text: var(--project-accent-text);
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --radius-card: 16px;
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  background: var(--bg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 768px) {
+  body {
+    font-size: 17px;
+  }
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+/* Visible focus ring on every interactive element */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ------------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------------ */
+@utility container-site {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (min-width: 768px) {
+    padding-inline: 32px;
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+
+@utility section-pad {
+  padding-block: 96px;
+  @media (min-width: 768px) {
+    padding-block: 144px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Film grain and glows
+   ------------------------------------------------------------------ */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+  will-change: transform;
+  contain: strict;
+}
+
+@keyframes grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3%, 2%);
+  }
+  40% {
+    transform: translate(2%, -3%);
+  }
+  60% {
+    transform: translate(-2%, -1%);
+  }
+  80% {
+    transform: translate(3%, 3%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.glow-gold {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gold) 28%, transparent),
+    transparent
+  );
+  filter: blur(40px);
+}
+
+.glow-navy {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--navy-accent) 55%, transparent),
+    transparent
+  );
+  filter: blur(50px);
+}
+
+.light .glow-navy {
+  opacity: 0.15;
+}
+
+/* ------------------------------------------------------------------
+   Masked heading reveal: hide headings until GSAP has split them,
+   so the lines never flash before they slide up.
+   ------------------------------------------------------------------ */
+.js [data-split]:not([data-split-ready]) {
+  visibility: hidden;
+}
+
+.split-line-mask {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* ------------------------------------------------------------------
+   Rotating badge
+   ------------------------------------------------------------------ */
+.spin-slow {
+  animation: spin 22s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Theme switch: circular reveal with the View Transitions API,
+   plain 300 ms colour fade as the fallback.
+   ------------------------------------------------------------------ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    fill 300ms ease !important;
+}
+
+/* ------------------------------------------------------------------
+   Intro loader: hidden on repeat visits; the page cannot scroll while it runs
+   ------------------------------------------------------------------ */
+.intro-seen .loader {
+  display: none;
+}
+html.intro-running,
+html.intro-running body {
+  overflow: hidden;
+}
+
+/* Giant outlined wordmark behind the hero */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/* Footer wordmark: a slow flow of blue, cream, gold and ember through the letters */
+.wordmark-flow > span {
+  background-image: linear-gradient(
+    90deg,
+    #5b6cf0,
+    #c9c6dc,
+    #f2d27a,
+    #e3a63a,
+    #e0703a,
+    #8a72d0,
+    #5b6cf0
+  );
+  background-size: 700% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0;
+  animation: wordmark-flow 16s linear infinite;
+  animation-delay: calc(var(--i, 0) * -1.3s);
+}
+
+@keyframes wordmark-flow {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* Hide scrollbars on swipe rows but keep them scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Reduce motion: stop every decorative CSS animation
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .spin-slow,
+  .wordmark-flow > span {
+    animation: none;
+  }
+  .js [data-split]:not([data-split-ready]) {
+    visibility: visible;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
